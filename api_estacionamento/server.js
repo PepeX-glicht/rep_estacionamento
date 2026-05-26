@@ -4,7 +4,7 @@ import mysql from 'mysql2';
 const app = express();
 app.use(express.json());
 
-// Conexão mysql
+// Conexão com o banco de dados MySQL
 const db = mysql.createConnection({
     host: 'localhost',
     user: 'root',
@@ -12,18 +12,10 @@ const db = mysql.createConnection({
     database: 'sistema_estacionamento'
 });
 
-db.connect((err) => {
-    if (err) {
-        console.error('Erro ao conectar ao banco de dados:', err);
-        return;
-    }
-    console.log('Conectado ao banco de dados MySQL.');
-});
 
 
 
-// Proprietário
-// Consulta todos -> Status 200
+// Rotas da Entidade Proprietário
 app.get('/api/proprietarios', (req, res) => {
     db.query('SELECT * FROM Proprietario', (err, results) => {
         if (err) return res.status(500).json({ status: 500, erro: err.message });
@@ -31,7 +23,6 @@ app.get('/api/proprietarios', (req, res) => {
     });
 });
 
-// Consulta específico -> Status 200 ou 400
 app.get('/api/proprietarios/:cpf', (req, res) => {
     db.query('SELECT * FROM Proprietario WHERE CPF = ?', [req.params.cpf], (err, results) => {
         if (err) return res.status(500).json({ status: 500, erro: err.message });
@@ -40,7 +31,6 @@ app.get('/api/proprietarios/:cpf', (req, res) => {
     });
 });
 
-// Incluir novo -> Status 200 ou 400
 app.post('/api/proprietarios', (req, res) => {
     const { CPF, nome, endereco, telefone, email, genero } = req.body;
     if (!CPF || !nome) return res.status(400).json({ status: 400, mensagem: "CPF e Nome são obrigatórios." });
@@ -52,29 +42,26 @@ app.post('/api/proprietarios', (req, res) => {
     });
 });
 
-// Edição completa -> Status 200 ou 300 (304)
 app.put('/api/proprietarios/:cpf', (req, res) => {
     const { nome, endereco, telefone, email, genero } = req.body;
     const sql = 'UPDATE Proprietario SET nome=?, endereco=?, telefone=?, email=?, genero=? WHERE CPF=?';
     db.query(sql, [nome, endereco, telefone, email, genero, req.params.cpf], (err, result) => {
         if (err) return res.status(500).json({ status: 500, erro: err.message });
         if (result.affectedRows === 0) return res.status(400).json({ status: 400, mensagem: "Inexistente" });
-        if (result.changedRows === 0) return res.status(304).end(); // Status família 300!
+        if (result.changedRows === 0) return res.status(304).end();
         res.status(200).json({ status: 200, mensagem: "Atualizado completo", dados: req.body });
     });
 });
 
-// Edição parcial -> Status 200 ou 300 (304)
 app.patch('/api/proprietarios/:cpf', (req, res) => {
     const sql = 'UPDATE Proprietario SET ? WHERE CPF = ?';
     db.query(sql, [req.body, req.params.cpf], (err, result) => {
         if (err) return res.status(500).json({ status: 500, erro: err.message });
-        if (result.changedRows === 0) return res.status(304).end(); // Status família 300!
+        if (result.changedRows === 0) return res.status(304).end();
         res.status(200).json({ status: 200, mensagem: "Modificado parcial" });
     });
 });
 
-// Excluir -> Status 200 ou 400
 app.delete('/api/proprietarios/:cpf', (req, res) => {
     db.query('DELETE FROM Proprietario WHERE CPF = ?', [req.params.cpf], (err, result) => {
         if (err) return res.status(500).json({ status: 500, erro: err.message });
@@ -85,7 +72,8 @@ app.delete('/api/proprietarios/:cpf', (req, res) => {
 
 
 
-// Entidade veículo
+
+// Rotas da Entidade veículo
 app.get('/api/veiculos', (req, res) => {
     db.query('SELECT * FROM Veiculo', (err, results) => {
         if (err) return res.status(500).json({ status: 500, erro: err.message });
@@ -117,7 +105,7 @@ app.put('/api/veiculos/:placa', (req, res) => {
     const sql = 'UPDATE Veiculo SET modelo=?, ano=?, cor=?, tipo=?, marca=?, cpf_proprietario=? WHERE placa=?';
     db.query(sql, [modelo, ano, cor, tipo, marca, cpf_proprietario, req.params.placa], (err, result) => {
         if (err) return res.status(500).json({ status: 500, erro: err.message });
-        if (result.changedRows === 0) return res.status(304).end(); // Status família 300!
+        if (result.changedRows === 0) return res.status(304).end();
         res.status(200).json({ status: 200, mensagem: "Atualizado completo" });
     });
 });
@@ -126,7 +114,7 @@ app.patch('/api/veiculos/:placa', (req, res) => {
     const sql = 'UPDATE Veiculo SET ? WHERE placa = ?';
     db.query(sql, [req.body, req.params.placa], (err, result) => {
         if (err) return res.status(500).json({ status: 500, erro: err.message });
-        if (result.changedRows === 0) return res.status(304).end(); // Status família 300!
+        if (result.changedRows === 0) return res.status(304).end();
         res.status(200).json({ status: 200, mensagem: "Modificado parcial" });
     });
 });
@@ -141,7 +129,8 @@ app.delete('/api/veiculos/:placa', (req, res) => {
 
 
 
-// Entidade vaga
+
+// Rotas da Entidade vaga
 app.get('/api/vagas', (req, res) => {
     db.query('SELECT * FROM Vaga', (err, results) => {
         if (err) return res.status(500).json({ status: 500, erro: err.message });
@@ -173,7 +162,7 @@ app.put('/api/vagas/:id', (req, res) => {
     const sql = 'UPDATE Vaga SET tipo=?, status=? WHERE id_vaga=?';
     db.query(sql, [tipo, status, req.params.id], (err, result) => {
         if (err) return res.status(500).json({ status: 500, erro: err.message });
-        if (result.changedRows === 0) return res.status(304).end(); // Status família 300!
+        if (result.changedRows === 0) return res.status(304).end();
         res.status(200).json({ status: 200, mensagem: "Atualizado completo" });
     });
 });
@@ -182,7 +171,7 @@ app.patch('/api/vagas/:id', (req, res) => {
     const sql = 'UPDATE Vaga SET ? WHERE id_vaga = ?';
     db.query(sql, [req.body, req.params.id], (err, result) => {
         if (err) return res.status(500).json({ status: 500, erro: err.message });
-        if (result.changedRows === 0) return res.status(304).end(); // Status família 300!
+        if (result.changedRows === 0) return res.status(304).end();
         res.status(200).json({ status: 200, mensagem: "Modificado parcial" });
     });
 });
@@ -197,7 +186,7 @@ app.delete('/api/vagas/:id', (req, res) => {
 
 
 
-// Entidade Registro
+// Rotas da Entidade Registro
 app.get('/api/registros', (req, res) => {
     db.query('SELECT * FROM Registro', (err, results) => {
         if (err) return res.status(500).json({ status: 500, erro: err.message });
@@ -229,7 +218,7 @@ app.put('/api/registros/:codigo', (req, res) => {
     const sql = 'UPDATE Registro SET dataEntrada=?, horarioEntrada=?, dataSaida=?, horarioSaida=?, id_proprietario=?, id_vaga=?, status=? WHERE codigo=?';
     db.query(sql, [dataEntrada, horarioEntrada, dataSaida, horarioSaida, id_proprietario, id_vaga, status, req.params.codigo], (err, result) => {
         if (err) return res.status(500).json({ status: 500, erro: err.message });
-        if (result.changedRows === 0) return res.status(304).end(); // Status família 300!
+        if (result.changedRows === 0) return res.status(304).end();
         res.status(200).json({ status: 200, mensagem: "Atualizado completo" });
     });
 });
@@ -238,7 +227,7 @@ app.patch('/api/registros/:codigo', (req, res) => {
     const sql = 'UPDATE Registro SET ? WHERE codigo = ?';
     db.query(sql, [req.body, req.params.codigo], (err, result) => {
         if (err) return res.status(500).json({ status: 500, erro: err.message });
-        if (result.changedRows === 0) return res.status(304).end(); // Status família 300!
+        if (result.changedRows === 0) return res.status(304).end();
         res.status(200).json({ status: 200, mensagem: "Modificado parcial" });
     });
 });
@@ -253,6 +242,7 @@ app.delete('/api/registros/:codigo', (req, res) => {
 
 
 
+
 app.listen(3000, () => {
-    console.log('API REST Rodando na porta 3000. Pronto para testar!');
+    console.log('Rodando na porta 3000.');
 });

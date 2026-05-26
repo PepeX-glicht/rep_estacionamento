@@ -4,7 +4,7 @@ import mysql from 'mysql2';
 const app = express();
 app.use(express.json());
 
-// CONFIGURAÇÃO DA CONEXÃO COM O SEU MYSQL
+// Conexão mysql
 const db = mysql.createConnection({
     host: 'localhost',
     user: 'root',
@@ -20,10 +20,9 @@ db.connect((err) => {
     console.log('Conectado ao banco de dados MySQL.');
 });
 
-// ==========================================
-// 1. ENTIDADE: PROPRIETARIO
-// ==========================================
 
+
+// Proprietário
 // Consulta todos -> Status 200
 app.get('/api/proprietarios', (req, res) => {
     db.query('SELECT * FROM Proprietario', (err, results) => {
@@ -85,10 +84,8 @@ app.delete('/api/proprietarios/:cpf', (req, res) => {
 });
 
 
-// ==========================================
-// 2. ENTIDADE: VEICULO
-// ==========================================
 
+// Entidade veículo
 app.get('/api/veiculos', (req, res) => {
     db.query('SELECT * FROM Veiculo', (err, results) => {
         if (err) return res.status(500).json({ status: 500, erro: err.message });
@@ -143,10 +140,8 @@ app.delete('/api/veiculos/:placa', (req, res) => {
 });
 
 
-// ==========================================
-// 3. ENTIDADE: VAGA
-// ==========================================
 
+// Entidade vaga
 app.get('/api/vagas', (req, res) => {
     db.query('SELECT * FROM Vaga', (err, results) => {
         if (err) return res.status(500).json({ status: 500, erro: err.message });
@@ -201,10 +196,8 @@ app.delete('/api/vagas/:id', (req, res) => {
 });
 
 
-// ==========================================
-// 4. ENTIDADE: REGISTRO
-// ==========================================
 
+// Entidade Registro
 app.get('/api/registros', (req, res) => {
     db.query('SELECT * FROM Registro', (err, results) => {
         if (err) return res.status(500).json({ status: 500, erro: err.message });
@@ -258,7 +251,8 @@ app.delete('/api/registros/:codigo', (req, res) => {
     });
 });
 
-// INICIALIZA O SERVIDOR NA PORTA 3000
+
+
 app.listen(3000, () => {
     console.log('API REST Rodando na porta 3000. Pronto para testar!');
 });
